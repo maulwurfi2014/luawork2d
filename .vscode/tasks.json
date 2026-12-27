@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run luawork2d",
+      "type": "process",
+      "command": "/bin/bash",
+      "args": ["-c", "chmod u+x ./engine/luawork2d && exec ./engine/luawork2d main.lua"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

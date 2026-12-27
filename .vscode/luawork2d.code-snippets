@@ -1,0 +1,36 @@
+{
+  "luawork2d – New game": {
+    "scope": "lua",
+    "prefix": "lwgame",
+    "body": [
+      "local lw = require(\"luawork2d\")",
+      "local player = lw.sprite(\"${1:cat}\", 480, 270)",
+      "",
+      "function update(dt)",
+      "    lw.move(player, ${2:250}, dt)",
+      "end",
+      "",
+      "function draw()",
+      "    lw.background(\"${3:#182043}\")",
+      "    lw.draw(player)",
+      "    $0",
+      "end"
+    ],
+    "description": "A small game with a keyboard-controlled sprite"
+  },
+  "luawork2d – New sprite": {
+    "scope": "lua", "prefix": "lwsprite",
+    "body": ["local ${1:player} = lw.sprite(\"${2:cat}\", ${3:480}, ${4:270})"],
+    "description": "Create a sprite centered at x and y"
+  },
+  "luawork2d – Key press": {
+    "scope": "lua", "prefix": "lwkey",
+    "body": ["if lw.pressed(\"${1:space}\") then", "    $0", "end"],
+    "description": "Run once when a key is pressed"
+  },
+  "luawork2d – Collision": {
+    "scope": "lua", "prefix": "lwhit",
+    "body": ["if lw.touching(${1:player}, ${2:star}) then", "    $0", "end"],
+    "description": "React when two sprites touch"
+  }
+}

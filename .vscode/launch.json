@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "luawork2d · My game",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "chmod u+x ./engine/luawork2d && ./engine/luawork2d main.lua"
+    },
+    {
+      "name": "luawork2d · Moving ball",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "chmod u+x ./engine/luawork2d && ./engine/luawork2d examples/mini.lua"
+    },
+    {
+      "name": "luawork2d · Click targets",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "chmod u+x ./engine/luawork2d && ./engine/luawork2d examples/click.lua"
+    }
+  ]
+}

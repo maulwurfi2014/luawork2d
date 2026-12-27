@@ -1,0 +1,9 @@
+{
+  "Lua.runtime.version": "Lua 5.5",
+  "Lua.diagnostics.globals": ["_runtime"],
+  "[lua]": {
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.snippetSuggestions": "top"
+  }
+}
