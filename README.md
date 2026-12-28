@@ -2,11 +2,11 @@
 
 Build a 2D game in [main.lua](main.lua) and press **F5** to play. Save your changes to restart the game. The engine includes Lua 5.5.1, keyboard and mouse controls, sprites, collision checks, particles, and the Star Catcher starter game.
 
-![Star Catcher, a pixel-art game about a cat collecting stars in a flying saucer](docs/star-catcher.png)
-
 ## Install on macOS
 
-You need macOS 12 or later on Apple silicon or Intel, Git, and [VS Code](https://code.visualstudio.com/). Lua is built in. There are no Lua packages or editor extensions to install.
+You need macOS 12 or later on Apple silicon or Intel, Apple Command Line Tools (including Git), and [VS Code](https://code.visualstudio.com/). Lua is built in. There are no Lua packages or editor extensions to install.
+
+If needed, run `xcode-select --install` first. The installer builds the runtime locally from the included source.
 
 Run this command in Terminal to download the engine and create a game in `~/MyGame`.
 
@@ -79,7 +79,7 @@ The canvas is 960 × 540. The top left corner is `(0, 0)`. X increases to the ri
 [luawork2d.lua](luawork2d.lua) contains the Lua helpers. [engine/mac.m](engine/mac.m) handles the window, rendering, input, and runtime. [main.lua](main.lua) draws the scenery for Star Catcher.
 
 - Run `./engine/luawork2d --check main.lua /tmp/game.png` to render the first frame without opening a window.
-- Run `bash engine/build.sh` to rebuild the native executable from the bundled source. This optional step requires Apple's Command Line Tools.
+- Run `bash engine/build.sh` to rebuild the native executable from the bundled source. If macOS cannot verify a downloaded executable, run this command from your existing project folder before pressing F5. It preserves your Lua files and assets. Leave Gatekeeper enabled.
 
 Only run Lua projects you trust. Games run with your normal user permissions. The bundled [Lua 5.5.1 source](https://www.lua.org/ftp/) is distributed under [Lua's MIT license](engine/LUA-LICENSE.txt).
 

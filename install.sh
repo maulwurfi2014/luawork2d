@@ -20,12 +20,17 @@ if [ -e "$target" ] || [ -L "$target" ]; then
     exit 1
 fi
 
+if ! xcrun --find clang >/dev/null 2>&1; then
+    echo "Install the Apple Command Line Tools with xcode-select --install, then try again." >&2
+    exit 1
+fi
 mkdir -p "$(dirname "$target")"
 mkdir "$target"
-for name in main.lua luawork2d.lua engine assets .vscode install.sh README.md docs .gitignore; do
+for name in main.lua luawork2d.lua engine assets .vscode install.sh README.md .gitignore; do
     cp -R "$source_dir/$name" "$target/"
 done
-chmod +x "$target/engine/luawork2d" "$target/engine/build.sh"
+echo "Building luawork2d locally from source..."
+bash "$target/engine/build.sh"
 (cd "$target" && ./engine/luawork2d --check main.lua)
 printf '\nReady! Open this folder in VS Code and press F5.\n%s\n' "$target"
 printf 'Or run your game in Terminal with\n  cd %q && ./engine/luawork2d\n' "$target"
