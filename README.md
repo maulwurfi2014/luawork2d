@@ -49,13 +49,25 @@ To use your own art, save a PNG as `assets/robot.png` and change `"cat"` to `"ro
 
 The snippets `lwsprite`, `lwkey`, and `lwhit` insert a sprite, a key press check, or a collision check.
 
+## Set the window size
+
+Put these lines at the top of main.lua, before creating sprites.
+
+```lua
+local lw = require("luawork2d")
+lw.width = 800
+lw.height = 600
+```
+
+Save to resize. Both dimensions accept whole numbers from 64 to 4096. The default is 960 × 540. The spelling `lw.witdh` also works. Larger windows scale to fit your screen. Mouse coordinates and movement bounds follow the canvas. You can also change the dimensions in update. Use `lw.width / 2` and `lw.height / 2` to center a sprite. Existing fixed coordinates stay unchanged.
+
 ## Lua commands
 
-The canvas is 960 × 540. The top left corner is `(0, 0)`. X increases to the right and Y increases downward. Use hex colors such as `"#54deff"` or add an alpha channel with `"#54deff80"`.
+The default canvas is 960 × 540. The top left corner is `(0, 0)`. X increases to the right and Y increases downward. Use hex colors such as `"#54deff"` or add an alpha channel with `"#54deff80"`.
 
 | Example | What it does |
 | --- | --- |
-| `lw.width`, `lw.height` | Read the logical canvas size. |
+| `lw.width`, `lw.height` | Read or set the window and canvas size. |
 | `lw.sprite("cat", 100, 200, 36)` | Create a sprite at its center with an optional collision radius. |
 | `lw.draw(cat)` | Draw the current sprite. |
 | `lw.move(cat, 250, dt)` | Move at 250 pixels per second and stay on screen. |
