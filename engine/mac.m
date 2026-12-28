@@ -6,7 +6,8 @@
 #include "lauxlib.h"
 #include "lualib.h"
 
-enum { W = 960, H = 540 };
+static int W = 960, H = 540, requestedWidth = 960, requestedHeight = 540;
+static NSWindow *gameWindow;
 static CGContextRef canvas;
 static lua_State *game;
 static NSString *entry, *failure;
@@ -181,7 +182,65 @@ static void invoke(const char *name, double dt) {
     if (lua_pcall(game,dt >= 0,0,1) != LUA_OK) report();
     lua_settop(game,0);
 }
+// Keep size properties virtual so repeated assignments also reach __newindex.
+static int *dimension(lua_State *L) {
+    if (lua_type(L,2) != LUA_TSTRING) return NULL;
+    const char *key = lua_tostring(L,2);
+    if (!strcmp(key,"width") || !strcmp(key,"witdh")) return &requestedWidth;
+    if (!strcmp(key,"height")) return &requestedHeight;
+    return NULL;
+}
+static int readSize(lua_State *L) {
+    int *value = dimension(L);
+    if (!value) return 0;
+    lua_pushinteger(L,*value);
+    return 1;
+}
+static int writeSize(lua_State *L) {
+    int *value = dimension(L);
+    if (!value) { lua_rawset(L,1); return 0; }
+    lua_Integer n = luaL_checkinteger(L,3);
+    if (n < 64 || n > 4096) return luaL_error(L,"Window dimensions must be 64 to 4096 pixels");
+    *value = (int)n;
+    return 0;
+}
+static BOOL resizeCanvas(int width, int height) {
+    if (canvas && width==W && height==H) return YES;
+    CGColorSpaceRef space=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    CGContextRef next=CGBitmapContextCreate(NULL,width,height,8,0,space,(CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(space);
+    if (!next) return NO;
+    if (canvas) CGContextRelease(canvas);
+    canvas=next;
+    W=width; H=height;
+    CGContextTranslateCTM(canvas,0,H);
+    CGContextScaleCTM(canvas,1,-1);
+    CGContextSetInterpolationQuality(canvas,kCGInterpolationNone);
+    if (gameWindow) {
+        NSRect screen=(gameWindow.screen ?: NSScreen.mainScreen).visibleFrame;
+        NSRect available=[gameWindow contentRectForFrameRect:screen];
+        double scale=fmin(1.0,fmin(available.size.width/W,available.size.height/H));
+        gameWindow.contentMinSize=NSMakeSize(W*scale/4,H*scale/4);
+        gameWindow.contentAspectRatio=NSMakeSize(W,H);
+        [gameWindow setContentSize:NSMakeSize(W*scale,H*scale)];
+        [gameWindow center];
+    }
+    return YES;
+}
+static void applySize(void) {
+    if (!resizeCanvas(requestedWidth,requestedHeight)) {
+        requestedWidth=W; requestedHeight=H;
+        failure=@"Could not allocate the requested canvas";
+    }
+    NSView *view=gameWindow.contentView;
+    if (view && view.bounds.size.width>0 && view.bounds.size.height>0) {
+        NSPoint pos=[view convertPoint:gameWindow.mouseLocationOutsideOfEventStream fromView:nil];
+        mouse=CGPointMake(pos.x*W/view.bounds.size.width,H-pos.y*H/view.bounds.size.height);
+    }
+}
 static void startGame(void) {
+    requestedWidth=960;
+    requestedHeight=540;
     if (game) lua_close(game);
     images = [NSMutableDictionary dictionary];
     fonts = [NSMutableDictionary dictionary];
@@ -197,16 +256,20 @@ static void startGame(void) {
     lua_setfield(game,-2,"path");
     lua_pop(game,1);
     luaL_newlib(game,api);
-    lua_pushinteger(game,W); lua_setfield(game,-2,"width");
-    lua_pushinteger(game,H); lua_setfield(game,-2,"height");
+    lua_newtable(game);
+    lua_pushcfunction(game,readSize); lua_setfield(game,-2,"__index");
+    lua_pushcfunction(game,writeSize); lua_setfield(game,-2,"__newindex");
+    lua_setmetatable(game,-2);
     lua_setglobal(game,"_runtime");
     lua_sethook(game,timeLimit,LUA_MASKCOUNT,50000);
     invoke(NULL,-1);
 }
 static void frame(double dt) {
     if (reload) startGame();
+    applySize();
     elapsed += dt;
     invoke("update",dt);
+    if (W!=requestedWidth || H!=requestedHeight) applySize();
     CGContextClearRect(canvas,CGRectMake(0,0,W,H));
     invoke("draw",-1);
     invoke("_effects",dt);
@@ -288,8 +351,6 @@ static void press(NSString *key) {
         previous=current;
         nextPoll=t+0.22;
     }
-    NSPoint pos = [self convertPoint:self.window.mouseLocationOutsideOfEventStream fromView:nil];
-    mouse=CGPointMake(pos.x*W/self.bounds.size.width,H-pos.y*H/self.bounds.size.height);
     if (self.window.isMiniaturized) { last=t; return; }
     frame(last ? fmin(t-last,0.05) : 0);
     last=t;
@@ -314,12 +375,7 @@ int main(int argc, const char *argv[]) {
         BOOL check = argc > 1 && !strcmp(argv[1],"--check");
         int idx=check ? 2 : 1;
         entry = argc > idx ? @(argv[idx]) : @"main.lua";
-        CGColorSpaceRef space=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-        canvas=CGBitmapContextCreate(NULL,W,H,8,0,space,(CGBitmapInfo)kCGImageAlphaPremultipliedLast);
-        CGColorSpaceRelease(space);
-        CGContextTranslateCTM(canvas,0,H);
-        CGContextScaleCTM(canvas,1,-1);
-        CGContextSetInterpolationQuality(canvas,kCGInterpolationNone);
+        if (!resizeCanvas(960,540)) return 1;
         reload=YES;
         if (check) {
             frame(1.0/60);
@@ -347,6 +403,7 @@ int main(int argc, const char *argv[]) {
         window.contentMinSize=NSMakeSize(W/2,H/2);
         window.title=[@"luawork2d   ·   " stringByAppendingString:entry.lastPathComponent];
         PlayView *view=[[PlayView alloc] initWithFrame:window.contentView.bounds];
+        gameWindow=window;
         window.contentView=view;
         window.delegate=view;
         [window makeFirstResponder:view];
