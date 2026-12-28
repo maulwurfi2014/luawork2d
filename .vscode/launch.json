@@ -7,20 +7,6 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "command": "chmod u+x ./engine/luawork2d && ./engine/luawork2d main.lua"
-    },
-    {
-      "name": "luawork2d · Moving ball",
-      "type": "node-terminal",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "command": "chmod u+x ./engine/luawork2d && ./engine/luawork2d examples/mini.lua"
-    },
-    {
-      "name": "luawork2d · Click targets",
-      "type": "node-terminal",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "command": "chmod u+x ./engine/luawork2d && ./engine/luawork2d examples/click.lua"
     }
   ]
 }
