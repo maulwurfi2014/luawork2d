@@ -85,4 +85,44 @@ function _effects(dt)
     end
 end
 
+function lw.distance(a, b)
+    return math.sqrt((b.x - a.x)^2 + (b.y - a.y)^2)
+end
+
+function lw.moveTo(object, target, speed, dt)
+    local distance = lw.distance(object, target)
+    local step = math.max(0, speed * dt)
+    if distance <= step then
+        object.x, object.y = target.x, target.y
+        return true
+    end
+    object.x = object.x + (target.x - object.x) * step / distance
+    object.y = object.y + (target.y - object.y) * step / distance
+    return false
+end
+
+function lw.clicked(object, button)
+    local x, y = lw.mouse()
+    return lw.pressed(button or "mouse1") and lw.touching(object, {x=x, y=y, radius=0})
+end
+
+function lw.clamp(value, low, high)
+    return math.max(low, math.min(high, value))
+end
+
+function lw.lerp(a, b, t)
+    return a + (b - a) * t
+end
+
+-- Returns a function that is true once when the delay expires.
+function lw.timer(seconds)
+    local deadline = lw.time() + seconds
+    local done = false
+    return function()
+        if done or lw.time() < deadline then return false end
+        done = true
+        return true
+    end
+end
+
 return lw

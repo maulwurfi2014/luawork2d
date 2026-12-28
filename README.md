@@ -1,6 +1,6 @@
 # luawork2d
 
-Build a 2D game in [main.lua](main.lua) and press **F5** to play. Save your changes to restart the game. The engine includes Lua 5.5.1, keyboard and mouse controls, sprites, collision checks, particles, and three playable examples.
+Build a 2D game in [main.lua](main.lua) and press **F5** to play. Save your changes to restart the game. The engine includes Lua 5.5.1, keyboard and mouse controls, sprites, collision checks, particles, and the Star Catcher starter game.
 
 ![Star Catcher, a pixel-art game about a cat collecting stars in a flying saucer](docs/star-catcher.png)
 
@@ -47,16 +47,6 @@ The engine calls `update(dt)` to advance your game, then `draw()` to paint the f
 
 To use your own art, save a PNG as `assets/robot.png` and change `"cat"` to `"robot"`. You can also pass a relative file path. A sprite has `x`, `y`, `image`, `width`, `height`, `radius`, `angle` in degrees, and `opacity` from 0 to 1. Set the collision radius separately when resizing a sprite.
 
-## Examples
-
-Choose an example in **Run and Debug** or use one of these commands from the game folder.
-
-| Game | Terminal command | Learn |
-| --- | --- | --- |
-| [Star Catcher](main.lua) | `./engine/luawork2d` | Sprites, scoring, and collisions |
-| [Moving ball](examples/mini.lua) | `./engine/luawork2d examples/mini.lua` | Keyboard input and drawing |
-| [Click targets](examples/click.lua) | `./engine/luawork2d examples/click.lua` | Mouse input and particles |
-
 The snippets `lwsprite`, `lwkey`, and `lwhit` insert a sprite, a key press check, or a collision check.
 
 ## Lua commands
@@ -86,10 +76,48 @@ The canvas is 960 × 540. The top left corner is `(0, 0)`. X increases to the ri
 
 ## Development
 
-[luawork2d.lua](luawork2d.lua) contains the Lua helpers. [engine/mac.m](engine/mac.m) handles the window, rendering, input, and runtime. [examples/space.lua](examples/space.lua) draws the scenery for Star Catcher.
+[luawork2d.lua](luawork2d.lua) contains the Lua helpers. [engine/mac.m](engine/mac.m) handles the window, rendering, input, and runtime. [main.lua](main.lua) draws the scenery for Star Catcher.
 
-- Run `bash tests/check.sh` to test the three games, movement, collisions, the win condition, installation, and error reporting.
 - Run `./engine/luawork2d --check main.lua /tmp/game.png` to render the first frame without opening a window.
 - Run `bash engine/build.sh` to rebuild the native executable from the bundled source. This optional step requires Apple's Command Line Tools.
 
 Only run Lua projects you trust. Games run with your normal user permissions. The bundled [Lua 5.5.1 source](https://www.lua.org/ftp/) is distributed under [Lua's MIT license](engine/LUA-LICENSE.txt).
+
+## Interact with a sprite
+
+Replace the contents of main.lua with this example. Fly to the star and press Space while touching it. Holding Space adds just one point. Move away and press Space again to see how the collision check works.
+
+```lua
+local lw = require("luawork2d")
+local cat = lw.sprite("cat", 200, 270, 36)
+local star = lw.sprite("star", 650, 270, 25)
+local points = 0
+
+function update(dt)
+    lw.move(cat, 280, dt)
+    if lw.touching(cat, star) and lw.pressed("space") then
+        points = points + 1
+        lw.sparks(star.x, star.y)
+    end
+end
+
+function draw()
+    lw.background("#191932")
+    lw.draw(cat)
+    lw.draw(star)
+    lw.text("Points  " .. points, 24, 20)
+end
+```
+
+Both objects need x, y, and radius. Touching includes the instant the circles meet. Use lw.down("space") for continuous input. Pressing Space before reaching the star and holding it will not trigger this example.
+
+## More helpers
+
+| Call | Result |
+| --- | --- |
+| `lw.distance(a, b)` | Distance between centers in pixels. |
+| `lw.moveTo(cat, star, 100, dt)` | Move toward the star without overshooting. Returns true on arrival. |
+| `lw.clicked(cat)` | Click inside the collision circle. Pass "mouse2" as a second argument for right click. |
+| `lw.clamp(health, 0, 100)` | Keep a number within limits. |
+| `lw.lerp(10, 20, 0.5)` | Interpolate between two numbers. This returns 15. |
+| `local ready = lw.timer(2)` | Create once outside update. Call `ready()` in update. It returns true once after two seconds. |

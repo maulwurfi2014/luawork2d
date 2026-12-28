@@ -22,7 +22,7 @@ fi
 
 mkdir -p "$(dirname "$target")"
 mkdir "$target"
-for name in main.lua luawork2d.lua engine assets examples .vscode install.sh README.md docs tests .gitignore; do
+for name in main.lua luawork2d.lua engine assets .vscode install.sh README.md docs .gitignore; do
     cp -R "$source_dir/$name" "$target/"
 done
 chmod +x "$target/engine/luawork2d" "$target/engine/build.sh"
