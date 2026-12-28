@@ -14,7 +14,7 @@ Run this command in Terminal to download the engine and create a game in `~/MyGa
 git clone --depth 1 https://github.com/maulwurfi2014/luawork2d.git && bash luawork2d/install.sh "$HOME/MyGame"
 ```
 
-Already have the repository? Run `bash install.sh "$HOME/MyGame"` from its root. Choose a new folder name if you already have a project there. The installer copies the template, leaves out Git history, and checks the first frame. It makes no system-wide changes.
+Already have the repository? Run `bash install.sh "$HOME/MyGame"` from its root. Choose a new folder name if you already have a project there. The installer copies the template, leaves out Git history, and checks the first frame. After a successful check, the installer deletes its own install.sh from the downloaded folder. It leaves no installer in the game folder. In a Git clone, restore it with `git restore install.sh` to install another copy.
 
 ## Play your first game
 
@@ -133,3 +133,33 @@ Both objects need x, y, and radius. Touching includes the instant the circles me
 | `lw.clamp(health, 0, 100)` | Keep a number within limits. |
 | `lw.lerp(10, 20, 0.5)` | Interpolate between two numbers. This returns 15. |
 | `local ready = lw.timer(2)` | Create once outside update. Call `ready()` in update. It returns true once after two seconds. |
+
+## Edit text files
+
+Use relative paths such as `notes.txt`. Files live in your game folder. Create any subfolders first. These functions work with UTF-8 text. File operations return `nil` and an error message on failure. Invalid arguments raise a Lua error.
+
+| Call | Result |
+| --- | --- |
+| `lw.readFile("notes.txt")` | Read the entire file as a string. |
+| `lw.writeFile("notes.txt", "Hello")` | Create the file or replace its entire contents. |
+| `lw.appendFile("notes.txt", " world")` | Add text at the end, creating the file if needed. |
+| `lw.replaceText("notes.txt", "Hello", "Hi")` | Replace all literal matches and return the number of replacements. |
+
+Use `lw.pressed` to save once per key press. This example adds a line each time you press Space and displays the saved text after a restart.
+
+```lua
+local lw = require("luawork2d")
+local notes = lw.readFile("notes.txt") or ""
+
+function update(dt)
+    if lw.pressed("space") then
+        local ok, err = lw.appendFile("notes.txt", "Hello!\n")
+        if ok then notes = assert(lw.readFile("notes.txt")) else print(err) end
+    end
+end
+
+function draw()
+    lw.background("#191932")
+    lw.text(notes, 20, 20, 22)
+end
+```

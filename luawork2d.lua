@@ -125,4 +125,61 @@ function lw.timer(seconds)
     end
 end
 
+-- Small text files, relative to the project folder.
+local function checkPath(path)
+    assert(type(path) == "string" and path ~= "" and path:sub(1,1) ~= "/"
+        and not path:find("%z") and not ("/" .. path .. "/"):find("/../", 1, true),
+        "Use a relative file name such as notes.txt")
+end
+
+function lw.readFile(path)
+    checkPath(path)
+    local file, err = io.open(path, "rb")
+    if not file then return nil, err end
+    local text, reason = file:read("a")
+    file:close()
+    return text, reason
+end
+
+local function save(path, text, mode)
+    local file, err = io.open(path, mode)
+    if not file then return nil, err end
+    local ok, reason = file:write(text)
+    local closed, closeError = file:close()
+    if not ok then return nil, reason end
+    if not closed then return nil, closeError end
+    return true
+end
+
+function lw.writeFile(path, text)
+    checkPath(path)
+    assert(type(text) == "string", "Expected text")
+    -- Finish the new file before replacing the old one.
+    local temp = path .. ".tmp-" .. math.random(100000000, 999999999)
+    local ok, err = save(temp, text, "wb")
+    if ok then ok, err = os.rename(temp, path) end
+    if not ok then os.remove(temp); return nil, err end
+    return true
+end
+
+function lw.appendFile(path, text)
+    checkPath(path)
+    assert(type(text) == "string", "Expected text")
+    return save(path, text, "ab")
+end
+
+function lw.replaceText(path, search, replacement)
+    assert(type(search) == "string" and search ~= "", "Expected non-empty search text")
+    assert(type(replacement) == "string", "Expected replacement text")
+    local text, err = lw.readFile(path)
+    if not text then return nil, err end
+    local pattern = search:gsub("(%W)", "%%%1")
+    local result, count = text:gsub(pattern, function() return replacement end)
+    if count > 0 then
+        local ok, reason = lw.writeFile(path, result)
+        if not ok then return nil, reason end
+    end
+    return count
+end
+
 return lw
